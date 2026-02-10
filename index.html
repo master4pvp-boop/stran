@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOXSAUCE - Premium Vocal Presets</title>
+    <link rel="icon" type="image/png" href="resource/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-bg: #ffffff;
+            --secondary-bg: #f8f9fa;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --text-primary: #1a1a2e;
+            --text-secondary: #64748b;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --gradient-1: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+            --gradient-2: linear-gradient(135deg, #06b6d4 0%, #6366f1 100%);
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-gradient::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(6, 182, 212, 0.06) 0%, transparent 40%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, 2%) rotate(1deg); }
+            66% { transform: translate(-1%, 1%) rotate(-1deg); }
+        }
+
+        /* Glass Effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 0.5rem 2rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        nav.scrolled {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100px;
+        }
+
+        .nav-left {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex: 1;
+        }
+
+        .nav-left a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        .nav-left a:hover {
+            color: var(--text-primary);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .logo img {
+            height: 140px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex: 1;
+        }
+
+        .nav-cta {
+            background: var(--gradient-1);
+            color: white !important;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .nav-cta:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px;
+            position: absolute;
+            left: 10px;
+            z-index: 100;
+        }
+
+        .mobile-menu-btn span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--text-primary);
+            margin: 5px 0;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 900px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+
+        /* Mobile Menu Dropdown */
+        .nav-left.mobile-open {
+            display: flex !important;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            flex-direction: column;
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            gap: 0;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .nav-left.mobile-open a {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .nav-left.mobile-open a:last-child {
+            border-bottom: none;
+        }
+
+        /* Spacer for fixed nav */
+        .nav-spacer {
+            height: 110px;
+        }
+
+        /* Marquee */
+        .marquee-bar {
+            background: var(--gradient-1);
+            color: white;
+            padding: 12px 0;
+            overflow: hidden;
+            position: sticky;
+            top: 100px;
+            z-index: 998;
+        }
+
+        .marquee-track {
+            display: inline-block;
+            white-space: nowrap;
+            animation: scroll-left 20s linear infinite;
+        }
+
+        @keyframes scroll-left {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .marquee-item {
+            display: inline-block;
+            padding: 0 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: calc(100vh - 130px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 2rem 60px;
+            position: relative;
+        }
+
+        .hero-row {
+            max-width: 1600px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4rem;
+            padding: 0 2rem;
+        }
+
+        .hero-content {
+            flex: 1;
+            max-width: 650px;
+            text-align: center;
+            animation: fadeInUp 1s ease-out;
+            transition: transform 0.3s ease-out;
+        }
+
+        .hero-product-left {
+            animation: fadeInLeft 1s ease-out 0.3s both;
+        }
+
+        .hero-product-right {
+            animation: fadeInRight 1s ease-out 0.3s both;
+        }
+
+        .hero-description {
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+
+        .hero-cta {
+            animation: fadeInUp 1s ease-out 0.7s both;
+        }
+
+        .hero-badge {
+            animation: scaleIn 0.6s ease-out, pulse 2s ease-in-out 0.6s infinite;
+        }
+
+        /* Hero Product Preview */
+        .hero-product-preview {
+            display: block;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .hero-product-image-wrapper {
+            position: relative;
+            width: 350px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(99, 102, 241, 0.2);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .hero-product-image-wrapper:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 40px 80px rgba(99, 102, 241, 0.3);
+        }
+
+        .hero-product-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .hero-product-image-wrapper:hover .hero-product-image {
+            transform: scale(1.05);
+        }
+
+        .hero-product-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 2rem;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .hero-product-image-wrapper:hover .hero-product-overlay {
+            opacity: 1;
+        }
+
+        .scroll-text {
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .hero-product-overlay svg {
+            stroke: white;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px var(--accent-glow); }
+            50% { box-shadow: 0 0 40px var(--accent-glow), 0 0 60px var(--accent-glow); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes rotateGlow {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        @keyframes slideInStagger {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 2rem;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+            50% { box-shadow: 0 0 20px 5px var(--accent-glow); }
+        }
+
+        .hero-badge span {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -2px;
+            animation: fadeInDown 1s ease-out 0.3s both;
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 25%, #a855f7 50%, #8b5cf6 75%, #6366f1 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 4s linear infinite;
+        }
+
+        .hero-description {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            line-height: 1.8;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: white;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text-primary);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Stats Section */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 4rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1.5rem 2rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Product Section */
+        .product-section {
+            padding: 100px 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .product-showcase {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .product-media {
+            position: relative;
+        }
+
+        .product-image-wrapper {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .product-image-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gradient-1);
+            opacity: 0.05;
+            z-index: 1;
+        }
+
+        .product-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .product-image-wrapper:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        /* Video Section */
+        .video-section {
+            padding: 100px 2rem;
+            background: var(--secondary-bg);
+            position: relative;
+        }
+
+        .video-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+        }
+
+        .video-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .video-container video {
+            width: 100%;
+            display: block;
+            border-radius: 16px;
+        }
+
+        /* Installation Section */
+        .installation-section {
+            padding: 100px 2rem;
+            position: relative;
+        }
+
+        .installation-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .installation-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .step-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+            padding: 1.5rem 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .step-card:hover {
+            transform: translateX(10px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-content p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .step-card {
+                padding: 1.25rem 1rem;
+                gap: 1rem;
+            }
+
+            .step-number {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+        }
+
+        .product-info h3 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .price-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .product-info .price-old {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: line-through;
+        }
+
+        .product-info .price {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .product-info .price-tag {
+            background: #22c55e;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 50px;
+        }
+
+        .product-info .description {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-list .icon {
+            width: 24px;
+            height: 24px;
+            background: var(--gradient-1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .feature-list .icon svg {
+            width: 14px;
+            height: 14px;
+            stroke: white;
+        }
+
+        .buy-button {
+            width: 100%;
+            padding: 20px 40px;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .buy-button:hover {
+            animation: none;
+        }
+
+        /* Requirements Section */
+        .requirements-section {
+            padding: 100px 2rem;
+            background: var(--secondary-bg);
+            position: relative;
+        }
+
+        .requirements-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+        }
+
+        .requirements-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .requirements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-top: 3rem;
+        }
+
+        .plugin-card {
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .plugin-card:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .plugin-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .plugin-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: white;
+        }
+
+        .plugin-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .plugin-card.free .plugin-name::after {
+            content: ' (FREE)';
+            color: #22c55e;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 120px 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .cta-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 4rem;
+            border-radius: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-content::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gradient-1);
+            opacity: 0.05;
+        }
+
+        .cta-content h2 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .cta-content p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        /* Reviews/Testimonials */
+        .reviews-section {
+            padding: 100px 2rem;
+            background: var(--secondary-bg);
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            max-width: 1100px;
+            margin: 3rem auto 0;
+        }
+
+        .review-card {
+            background: white;
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 32px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .review-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .review-stars {
+            color: #ffc107;
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+
+        .review-text {
+            font-size: 1rem;
+            font-style: italic;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .review-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .review-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: white;
+        }
+
+        .review-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .review-role {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Trust Badges */
+        .trust-section {
+            padding: 60px 2rem;
+            background: var(--secondary-bg);
+        }
+
+        .trust-grid {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .trust-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .trust-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .trust-label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .trust-sub {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* FAQ Section */
+        .faq-section {
+            padding: 100px 2rem;
+        }
+
+        .faq-list {
+            max-width: 800px;
+            margin: 3rem auto 0;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .faq-question {
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 0;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .faq-question:hover {
+            color: var(--accent);
+        }
+
+        .faq-icon {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+            margin-left: 16px;
+            color: var(--accent);
+        }
+
+        .faq-item.open .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .faq-item.open .faq-answer {
+            max-height: 500px;
+        }
+
+        .faq-answer-inner {
+            padding-bottom: 24px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        /* Floating Viewers Badge */
+        .floating-viewers {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 999;
+            background: white;
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.5s ease 2s both;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .viewer-dot {
+            width: 10px;
+            height: 10px;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: livePulse 1.5s infinite;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+        }
+
+        /* Improved CTA */
+        .cta-section {
+            padding: 120px 2rem;
+            text-align: center;
+            position: relative;
+            background: linear-gradient(180deg, var(--primary-bg) 0%, var(--secondary-bg) 100%);
+        }
+
+        .price-display {
+            margin-bottom: 2rem;
+        }
+
+        .price-old {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: line-through;
+            margin-right: 12px;
+        }
+
+        .price-new {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .price-tag {
+            display: inline-block;
+            background: #22c55e;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 50px;
+            margin-left: 12px;
+            vertical-align: super;
+        }
+
+        .cta-trust-row {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .cta-trust-item {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cta-trust-item svg {
+            color: #22c55e;
+        }
+
+        /* Footer */
+        footer {
+            padding: 3rem 2rem;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+         
+        }
+
+        .footer-logo img {
+            height: 100px;
+            width: auto;
+        }
+
+        .footer-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .mobile-menu-btn span {
+            display: block;
+            width: 25px;
+            height: 2px;
+            background: var(--text-primary);
+            margin: 6px 0;
+            transition: all 0.3s ease;
+        }
+
+        /* Light theme adjustments */
+        .glass {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        }
+
+        .product-image-wrapper {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        .video-container video {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .product-showcase {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .product-info {
+                order: -1;
+                text-align: center;
+            }
+
+            .feature-list li {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .hero-row {
+                flex-direction: column;
+                gap: 2rem;
+            }
+
+            .hero-product-left,
+            .hero-product-right {
+                display: none;
+            }
+
+            .hero-content {
+                order: 1;
+            }
+        }
+
+        @media (max-width: 900px) {
+            /* Nav adjustments */
+            .nav-left {
+                display: none;
+            }
+
+            .nav-container {
+                justify-content: center;
+                position: relative;
+            }
+
+            .logo {
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .logo img {
+                height: 130px;
+            }
+
+            .nav-right {
+                position: absolute;
+                right: 0;
+            }
+
+            .nav-cta {
+                padding: 8px 16px;
+                font-size: 0.85rem;
+            }
+
+            /* Marquee */
+            .marquee-item {
+                padding: 0 20px;
+                font-size: 0.75rem;
+            }
+
+            /* Hero */
+            .hero-row {
+                padding: 0 1rem;
+            }
+
+            .hero-content {
+                max-width: 100%;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+                letter-spacing: -1px;
+            }
+
+            .hero-description {
+                font-size: 1rem;
+            }
+
+            .hero-cta {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .hero-cta .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* Stats */
+            .stats {
+                gap: 1rem;
+                flex-direction: column;
+            }
+
+            .stat-item {
+                padding: 1rem;
+            }
+
+            /* Product */
+            .product-showcase {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .product-info {
+                order: -1;
+                text-align: center;
+            }
+
+            .product-info h3 {
+                font-size: 1.8rem;
+            }
+
+            .product-info .price {
+                font-size: 2.5rem;
+            }
+
+            .price-wrapper {
+                justify-content: center;
+            }
+
+            .feature-list li {
+                justify-content: center;
+            }
+
+            /* Sections */
+            .section-header h2 {
+                font-size: 1.8rem;
+            }
+
+            .section-header p {
+                font-size: 0.95rem;
+            }
+
+            /* Reviews */
+            .reviews-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* Trust badges */
+            .trust-grid {
+                flex-direction: column;
+                gap: 24px;
+                align-items: center;
+            }
+
+            /* FAQ */
+            .faq-question {
+                font-size: 0.9rem;
+            }
+
+            /* CTA */
+            .price-new {
+                font-size: 2.5rem;
+            }
+
+            .cta-trust-row {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            /* Footer */
+            .footer-logo img {
+                height: 70px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav {
+                padding: 0.5rem 1rem;
+            }
+
+            .nav-spacer {
+                height: 80px;
+            }
+
+            .nav-container {
+                height: 70px;
+            }
+
+            .logo img {
+                height: 120px;
+            }
+
+            .nav-cta {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+
+            .hero {
+                padding: 30px 1rem 50px;
+            }
+
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .hero-description {
+                font-size: 0.9rem;
+            }
+
+            .btn {
+                padding: 12px 24px;
+                font-size: 0.9rem;
+            }
+
+            .product-section,
+            .video-section,
+            .installation-section,
+            .requirements-section,
+            .reviews-section,
+            .faq-section {
+                padding: 60px 1rem;
+            }
+
+            .requirements-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .plugin-card {
+                padding: 1rem;
+            }
+
+            .step-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .floating-viewers {
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+                justify-content: center;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .cta-content {
+                padding: 2.5rem 1.5rem;
+            }
+        }
+
+        /* Elements are visible by default - no scroll animations */
+        .fade-in,
+        .fade-in-left,
+        .fade-in-right,
+        .scale-in {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* Floating animation for elements */
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .floating-delay-1 { animation-delay: 0.5s; }
+        .floating-delay-2 { animation-delay: 1s; }
+        .floating-delay-3 { animation-delay: 1.5s; }
+
+        /* Glowing effect */
+        .glowing {
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        /* Gradient text animation */
+        .gradient-animate {
+            background-size: 200% auto;
+            animation: shimmer 3s linear infinite;
+        }
+
+        /* Button hover animations */
+        .btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        /* Card hover lift effect */
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+
+
+        /* Pulse ring effect on buttons */
+        .btn-primary {
+            position: relative;
+        }
+
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 16px;
+            background: var(--gradient-1);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-primary:hover::after {
+            opacity: 0.4;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        /* Logo animation */
+        .logo img {
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+
+        .logo:hover img {
+            transform: scale(1.1) rotate(5deg);
+            filter: drop-shadow(0 0 20px var(--accent-glow));
+        }
+
+        /* Video hover effect */
+        .video-container video {
+            transition: transform 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        .video-container video:hover {
+            transform: scale(1.02);
+            box-shadow: 0 30px 60px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Feature list item animation */
+        .feature-list li {
+            transition: all 0.3s ease;
+        }
+
+        .feature-list li:hover {
+            transform: translateX(10px);
+            background: rgba(255, 255, 255, 0.05);
+            padding-left: 10px;
+            margin-left: -10px;
+            border-radius: 8px;
+        }
+
+        .feature-list .icon {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .feature-list li:hover .icon {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* Step number pulse */
+        .step-number {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .step-card:hover .step-number {
+            transform: scale(1.15);
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+
+        /* Plugin icon rotation on hover */
+        .plugin-icon {
+            transition: transform 0.4s ease, box-shadow 0.3s ease;
+        }
+
+        .plugin-card:hover .plugin-icon {
+            transform: rotate(360deg) scale(1.1);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-left" id="navLeft">
+                <a href="#home">Home</a>
+                <a href="#product">Product</a>
+                <a href="#requirements">Requirements</a>
+                <a href="#faq">FAQ</a>
+            </div>
+            <a href="#" class="logo">
+                <img src="resource/logo.png" alt="VOXSAUCE Logo">
+            </a>
+            <div class="nav-right">
+                <a href="#cta" class="nav-cta">Buy Now</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Spacer for fixed nav -->
+    <div class="nav-spacer"></div>
+
+    <!-- Marquee Bar -->
+    <div class="marquee-bar">
+        <div class="marquee-track">
+            <span class="marquee-item">⚡ INSTANT DOWNLOAD</span>
+            <span class="marquee-item">•</span>
+            <span class="marquee-item">🎤 STUDIO-QUALITY VOCALS</span>
+            <span class="marquee-item">•</span>
+            <span class="marquee-item">🔥 5,000+ ARTISTS</span>
+            <span class="marquee-item">•</span>
+            <span class="marquee-item">🎧 WORKS WITH ANY DAW</span>
+            <span class="marquee-item">•</span>
+            <span class="marquee-item">✨ SOUND PRO IN SECONDS</span>
+            <span class="marquee-item">•</span>
+            <span class="marquee-item">🚀 LIFETIME UPDATES</span>
+            <span class="marquee-item">•</span>
+            <span class="marquee-item">💯 30-DAY MONEY BACK</span>
+            <span class="marquee-item">•</span>
+            <span class="marquee-item">⚡ INSTANT DOWNLOAD</span>
+            <span class="marquee-item">•</span>
+            <span class="marquee-item">🎤 STUDIO-QUALITY VOCALS</span>
+            <span class="marquee-item">•</span>
+            <span class="marquee-item">🔥 5,000+ ARTISTS</span>
+            <span class="marquee-item">•</span>
+            <span class="marquee-item">🎧 WORKS WITH ANY DAW</span>
+            <span class="marquee-item">•</span>
+            <span class="marquee-item">✨ SOUND PRO IN SECONDS</span>
+            <span class="marquee-item">•</span>
+            <span class="marquee-item">🚀 LIFETIME UPDATES</span>
+            <span class="marquee-item">•</span>
+            <span class="marquee-item">💯 30-DAY MONEY BACK</span>
+            <span class="marquee-item">•</span>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-row">
+            <!-- Left Product Image -->
+            <a href="#product" class="hero-product-preview hero-product-left">
+                <div class="hero-product-image-wrapper">
+                    <img src="resource/product_photo.png" alt="VOXSAUCE Preset Pack" class="hero-product-image">
+                    <div class="hero-product-overlay">
+                        <span class="scroll-text">View Details</span>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M19 12l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Center Text Content -->
+            <div class="hero-content">
+                <div class="hero-badge glass">
+                    <span></span>
+                    Premium Vocal Preset Pack
+                </div>
+                <h1>
+                    Elevate Your<br>
+                    <span class="gradient-text">Vocal Production</span>
+                </h1>
+                <p class="hero-description">
+                    Industry-standard vocal presets crafted by professionals. Transform your raw vocals into polished, radio-ready tracks in seconds.
+                </p>
+                <div class="hero-cta">
+                    <a href="#product" class="btn btn-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18l6-6-6-6"/>
+                        </svg>
+                        Explore Preset
+                    </a>
+                    <a href="#requirements" class="btn btn-secondary">
+                        View Requirements
+                    </a>
+                </div>
+                <div class="stats">
+                    <div class="stat-item glass hover-lift floating">
+                        <div class="stat-number">5,000+</div>
+                        <div class="stat-label">Artists Worldwide</div>
+                    </div>
+                    <div class="stat-item glass hover-lift floating floating-delay-1">
+                        <div class="stat-number">4.9</div>
+                        <div class="stat-label">Star Rating</div>
+                    </div>
+                    <div class="stat-item glass hover-lift floating floating-delay-2">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Support</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Product Image -->
+            <a href="#product" class="hero-product-preview hero-product-right">
+                <div class="hero-product-image-wrapper">
+                    <img src="resource/product_photo.png" alt="VOXSAUCE Preset Pack" class="hero-product-image">
+                    <div class="hero-product-overlay">
+                        <span class="scroll-text">View Details</span>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M19 12l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Video Section -->
+    <section class="video-section" id="preview">
+        <div class="video-container">
+            <div class="section-header fade-in">
+                <h2>See It In Action</h2>
+                <p>Watch how VOXSAUCE transforms your vocals instantly</p>
+            </div>
+            <video controls class="fade-in">
+                <source src="resource/product_video.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    </section>
+
+    <!-- Product Section -->
+    <section class="product-section" id="product">
+        <div class="section-header fade-in">
+            <h2>Premium Vocal Preset</h2>
+            <p>Everything you need to achieve professional-grade vocal production</p>
+        </div>
+        <div class="product-showcase">
+            <div class="product-media fade-in-left">
+                <div class="product-image-wrapper hover-lift">
+                    <img src="resource/product_photo.png" alt="VOXSAUCE Vocal Preset" class="product-image">
+                </div>
+            </div>
+            <div class="product-info fade-in-right">
+                <h3>VOXSAUCE Preset Pack</h3>
+                <div class="price-wrapper">
+                    <span class="price-old">$70</span>
+                    <span class="price">$35</span>
+                    <span class="price-tag">50% OFF</span>
+                </div>
+                <p class="description">
+                    Our signature vocal chain preset delivers crisp, punchy, and professionally mixed vocals. Designed for modern genres including Hip-Hop, R&B, Pop, and more. Instant download with lifetime updates.
+                </p>
+                <ul class="feature-list">
+                    <li>
+                        <div class="icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        Professional vocal chain preset
+                    </li>
+                    <li>
+                        <div class="icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        Compatible with all major DAWs
+                    </li>
+                    <li>
+                        <div class="icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        Instant digital download
+                    </li>
+                    <li>
+                        <div class="icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        Lifetime free updates
+                    </li>
+                    <li>
+                        <div class="icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        Video tutorial included
+                    </li>
+                </ul>
+                <a href="https://www.paypal.com/ncp/payment/HQZNB6QK8XL6Q" class="btn btn-primary buy-button" id="purchase">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                        <line x1="1" y1="10" x2="23" y2="10"></line>
+                    </svg>
+                    Purchase Now
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Installation Section -->
+    <section class="installation-section" id="installation">
+        <div class="installation-container">
+            <div class="section-header fade-in">
+                <h2>Simple Installation</h2>
+                <p>Get started with VOXSAUCE in just a few easy steps</p>
+            </div>
+            <div class="installation-steps">
+                <div class="step-card glass fade-in">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Download the Preset</h4>
+                        <p>After purchase, download the VOXSAUCE preset file directly to your computer.</p>
+                    </div>
+                </div>
+                <div class="step-card glass fade-in">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Install Required Plugins</h4>
+                        <p>Make sure all required plugins from the list below are installed in your DAW.</p>
+                    </div>
+                </div>
+                <div class="step-card glass fade-in">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Import into Your DAW</h4>
+                        <p>Open your DAW and import the preset file into your vocal track chain.</p>
+                    </div>
+                </div>
+                <div class="step-card glass fade-in">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>Start Creating</h4>
+                        <p>That's it! Your vocals are now ready to sound professional and polished.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Requirements Section -->
+    <section class="requirements-section" id="requirements">
+        <div class="requirements-container">
+            <div class="section-header fade-in">
+                <h2>Required Plugins</h2>
+                <p>Make sure you have these plugins installed to use the VOXSAUCE preset pack</p>
+            </div>
+            <div class="requirements-grid">
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">WAVES CLA-2A</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">WAVES NS1</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">ANTARES AUTOTUNE</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">WAVES RCompressor</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">FABFILTER PRO-Q3</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">WAVES S1 IMAGER</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">WAVES APHEX VINTAGE EXCITER</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">WAVES DEESSER</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">WAVES C1 COMP</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">WAVES Vocal Rider</span>
+                </div>
+                <div class="plugin-card glass fade-in free">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">FRESH AIR</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">WAVES C6</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">WAVES CLA 76</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">FABFILTER SATURN</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">WAVES DOUBLER 2</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">WAVES H DELAY</span>
+                </div>
+                <div class="plugin-card glass fade-in">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">FABFILTER PRO-R</span>
+                </div>
+                <div class="plugin-card glass fade-in free">
+                    <div class="plugin-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                    <span class="plugin-name">ABSTRACT CHAMBER</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="reviews-section" id="reviews">
+        <div class="section-header">
+            <h2>Real Artists. Real Results.</h2>
+            <p>See what producers are saying about VOXSAUCE</p>
+        </div>
+        <div class="reviews-grid">
+            <div class="review-card">
+                <div class="review-stars">★★★★★</div>
+                <div class="review-text">"I didn't know presets could sound this good. My vocals went from amateur to professional in literally 2 minutes. Best investment I've made for my music."</div>
+                <div class="review-author">
+                    <div class="review-avatar">MT</div>
+                    <div>
+                        <div class="review-name">Marcus T.</div>
+                        <div class="review-role">Independent Artist</div>
+                    </div>
+                </div>
+            </div>
+            <div class="review-card">
+                <div class="review-stars">★★★★★</div>
+                <div class="review-text">"Worth every penny. I was spending hours mixing vocals — now I drag, drop, and I'm done. The quality is insane. My engineer even asked what I changed!"</div>
+                <div class="review-author">
+                    <div class="review-avatar">SK</div>
+                    <div>
+                        <div class="review-name">Sarah K.</div>
+                        <div class="review-role">Bedroom Producer</div>
+                    </div>
+                </div>
+            </div>
+            <div class="review-card">
+                <div class="review-stars">★★★★★</div>
+                <div class="review-text">"Clean, crispy sound right out of the box. My subscribers immediately noticed the difference in my vocal quality. This preset chain is fire!"</div>
+                <div class="review-author">
+                    <div class="review-avatar">JR</div>
+                    <div>
+                        <div class="review-name">Jay R.</div>
+                        <div class="review-role">YouTube Creator</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Badges -->
+    <section class="trust-section">
+        <div class="trust-grid">
+            <div class="trust-badge">
+                <div class="trust-icon">🛡️</div>
+                <div>
+                    <div class="trust-label">30-Day Guarantee</div>
+                    <div class="trust-sub">Full refund if not satisfied</div>
+                </div>
+            </div>
+            <div class="trust-badge">
+                <div class="trust-icon">⚡</div>
+                <div>
+                    <div class="trust-label">Instant Download</div>
+                    <div class="trust-sub">Get presets immediately</div>
+                </div>
+            </div>
+            <div class="trust-badge">
+                <div class="trust-icon">🔒</div>
+                <div>
+                    <div class="trust-label">Secure Checkout</div>
+                    <div class="trust-sub">256-bit SSL encryption</div>
+                </div>
+            </div>
+            <div class="trust-badge">
+                <div class="trust-icon">💬</div>
+                <div>
+                    <div class="trust-label">24/7 Support</div>
+                    <div class="trust-sub">We're always here to help</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section" id="faq">
+        <div class="section-header">
+            <h2>Frequently Asked Questions</h2>
+            <p>Got questions? We've got answers.</p>
+        </div>
+        <div class="faq-list">
+            <div class="faq-item">
+                <button class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                    <span>I'm a complete beginner. Can I really use these?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">YES — and that's the whole point. You don't need to learn mixing, EQ, or compression. Just drag the preset into your DAW, turn on your mic, and hit record. You'll sound like you're in a professional studio instantly.</div>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                    <span>Will these work with my setup / DAW / mic?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">If you can record vocals, these will work. FL Studio, Logic Pro, Ableton, Studio One, GarageBand, Reaper — basically anything. Windows or Mac. Any microphone from $50 Amazon mics to $10,000 Neumanns.</div>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                    <span>Can I use these for commercial releases?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">YES. You have 100% commercial freedom — Spotify, Apple Music, YouTube, beats you sell, client work, music videos, TikTok, streaming, podcasts, and more. No royalties, no splits, no credit needed.</div>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                    <span>Do I need to own all the required plugins?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Yes, you'll need the plugins listed in the requirements section to use the preset. However, most are industry-standard plugins that many producers already own, and some are free to download.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section" id="cta">
+        <div class="section-header">
+            <h2>Ready to Transform Your Vocals?</h2>
+            <p>Join thousands of producers who trust VOXSAUCE for professional vocal production.</p>
+        </div>
+        <div class="price-display">
+            <span class="price-old">$70</span>
+            <span class="price-new">$35</span>
+            <span class="price-tag">50% OFF</span>
+        </div>
+        <a href="https://www.paypal.com/ncp/payment/HQZNB6QK8XL6Q" class="btn btn-primary" style="display: inline-flex; padding: 20px 60px; font-size: 1.1rem; width: auto;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+            </svg>
+            Get VOXSAUCE Now
+        </a>
+        <div class="cta-trust-row">
+            <div class="cta-trust-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                30-Day Guarantee
+            </div>
+            <div class="cta-trust-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Secure Checkout
+            </div>
+            <div class="cta-trust-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Instant Download
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <img src="resource/logo.png" alt="VOXSAUCE">
+            </div>
+            <p class="footer-text">&copy; 2024 VOXSAUCE. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const navLeft = document.getElementById('navLeft');
+            navLeft.classList.toggle('mobile-open');
+        }
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.nav-left a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('navLeft').classList.remove('mobile-open');
+            });
+        });
+
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+
+        // Mobile menu toggle (basic implementation)
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const navLinks = document.querySelector('.nav-links');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+            navLinks.style.position = 'absolute';
+            navLinks.style.top = '100%';
+            navLinks.style.left = '0';
+            navLinks.style.right = '0';
+            navLinks.style.flexDirection = 'column';
+            navLinks.style.background = 'rgba(255, 255, 255, 0.98)';
+            navLinks.style.padding = '1rem 2rem';
+            navLinks.style.gap = '1rem';
+            navLinks.style.boxShadow = '0 10px 40px rgba(0,0,0,0.1)';
+        });
+    </script>
+    <!-- Floating Viewers Badge -->
+    <div class="floating-viewers">
+        <span class="viewer-dot"></span>
+        <span><strong id="viewerCount">12</strong> people viewing this right now</span>
+    </div>
+
+    <script>
+        // Randomize viewer count
+        setInterval(() => {
+            const count = Math.floor(Math.random() * 15) + 8;
+            document.getElementById('viewerCount').textContent = count;
+        }, 8000);
+    </script>
+</body>
+</html>
